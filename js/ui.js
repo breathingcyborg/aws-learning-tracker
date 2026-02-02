@@ -40,9 +40,9 @@ export const UI = {
             <h3 class="font-semibold text-lg">Consistency</h3>
             <p class="text-sm text-zinc-400">Keep it up, you're doing great!</p>
           </div>
-          <div class="text-center">
-            <span class="text-4xl font-black text-sky-400">${store.data.streak}</span>
-            <span class="block text-xs uppercase tracking-widest text-zinc-500">Day Streak</span>
+          <div class="text-center bg-zinc-900/50 px-6 py-3 rounded-2xl border border-zinc-800">
+            <span class="text-5xl font-black text-sky-400 drop-shadow-[0_0_15px_rgba(56,189,248,0.3)]">${store.data.streak}</span>
+            <span class="block text-[10px] uppercase font-bold tracking-[0.2em] text-zinc-500 mt-1">Day Streak</span>
           </div>
         </section>
       </div>
@@ -281,6 +281,76 @@ export const UI = {
     `;
   },
 
+  renderHeatmap(store) {
+    const activity = store.data.activity || {};
+    const today = new Date();
+    const days = [];
+
+    // Get last 20 weeks (140 days)
+    for (let i = 139; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(today.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      days.push({
+        date: dateStr,
+        count: activity[dateStr] || 0,
+        dayOfWeek: d.getDay() === 0 ? 6 : d.getDay() - 1 // Shift: Monday=0, Sunday=6
+      });
+    }
+
+    // Group by weeks
+    const weeks = [];
+    let currentWeek = [];
+
+    // Fill initial padding if necessary
+    const firstDay = days[0].dayOfWeek;
+    for (let i = 0; i < firstDay; i++) {
+      currentWeek.push(null);
+    }
+
+    days.forEach(day => {
+      currentWeek.push(day);
+      if (currentWeek.length === 7) {
+        weeks.push(currentWeek);
+        currentWeek = [];
+      }
+    });
+    if (currentWeek.length > 0) weeks.push(currentWeek);
+
+    const getColor = (count) => {
+      if (count === 0) return 'bg-zinc-800/50';
+      if (count <= 2) return 'bg-sky-400/30';
+      if (count <= 5) return 'bg-sky-400/60';
+      if (count <= 9) return 'bg-sky-400/80';
+    };
+
+    return `
+      <section class="space-y-4">
+        <h3 class="text-sm font-bold uppercase tracking-widest text-zinc-500 flex justify-between">
+          <span>Activity</span>
+          <span class="text-[10px] normal-case text-zinc-600">Last 20 weeks</span>
+        </h3>
+        <div class="glass-card p-4 rounded-2xl overflow-x-auto">
+          <div class="flex gap-1 min-w-max">
+            ${weeks.map(week => `
+              <div class="flex flex-col gap-1">
+                ${week.map(day => {
+      if (!day) return `<div class="w-2.5 h-2.5 rounded-sm opacity-0"></div>`;
+      return `
+                    <div 
+                      class="w-2.5 h-2.5 rounded-sm ${getColor(day.count)} transition-all hover:ring-1 hover:ring-sky-400/50 cursor-pointer" 
+                      title="${day.date}: ${day.count} activities"
+                    ></div>
+                  `;
+    }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
   renderProgress(store) {
     const concepts = store.getConcepts();
     const modules = store.getModules();
@@ -299,6 +369,8 @@ export const UI = {
           <div class="text-7xl font-black text-sky-400">${Math.round(progress)}<span class="text-3xl text-sky-600">%</span></div>
           <p class="text-zinc-500 max-w-xs mx-auto text-sm">Based on ${concepts.length} concepts across ${modules.length} modules.</p>
         </div>
+
+        ${this.renderHeatmap(store)}
 
         <div class="grid grid-cols-2 gap-4">
           <div class="glass-card p-5 rounded-2xl">

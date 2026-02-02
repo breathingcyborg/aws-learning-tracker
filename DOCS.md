@@ -27,6 +27,14 @@ Represents a specific topic learned (e.g., "VPC Peering").
   createdAt: number,      // Unix timestamp
   lastRecalledAt: number  // Unix timestamp (0 if "Forgot" was clicked)
 }
+
+### Activity
+Tracks daily counts of learning/recall actions.
+```js
+{
+  [date: string]: number // e.g., "2024-02-02": 3 (3 actions on that day)
+}
+```
 ```
 
 ### Serialized State (LocalStorage)
@@ -35,6 +43,7 @@ Stored under the key: `aws_tracker_data`.
 {
   modules: Module[],
   concepts: Concept[],
+  activity: Activity,
   streak: number,
   lastActivityDate: string // e.g., "Mon Feb 02 2026"
 }

@@ -16,17 +16,34 @@ export class Store {
         if (!this.data.modules || this.data.modules.length === 0) {
             this.data.modules = INITIAL_MODULES;
             this.data.concepts = [];
-            this.data.streak = 0;
-            this.data.lastActivityDate = null;
+            this.data.activity = this.getSeedActivity();
+            this.data.streak = 5;
+            this.data.lastActivityDate = new Date().toDateString();
             this.save();
         }
+    }
+
+    getSeedActivity() {
+        const activity = {};
+        const today = new Date();
+        for (let i = 0; i < 90; i++) {
+            if (Math.random() > 0.4) {
+                const d = new Date();
+                d.setDate(today.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                activity[dateStr] = Math.floor(Math.random() * 6) + 1;
+            }
+        }
+        return activity;
     }
 
     load() {
         const saved = localStorage.getItem('aws_tracker_data');
         if (saved) {
             try {
-                return JSON.parse(saved);
+                const data = JSON.parse(saved);
+                if (!data.activity) data.activity = {};
+                return data;
             } catch (e) {
                 console.error('Failed to parse localStorage data', e);
             }
@@ -34,6 +51,7 @@ export class Store {
         return {
             modules: [],
             concepts: [],
+            activity: {},
             streak: 0,
             lastActivityDate: null
         };
@@ -87,6 +105,7 @@ export class Store {
         };
         this.data.concepts.push(concept);
         this.updateStreak();
+        this.logActivity();
         this.save();
         return concept;
     }
@@ -96,8 +115,15 @@ export class Store {
         if (concept) {
             concept.lastRecalledAt = forgot ? 0 : Date.now(); // 0 means forgotten immediately
             this.updateStreak();
+            this.logActivity();
             this.save();
         }
+    }
+
+    logActivity() {
+        if (!this.data.activity) this.data.activity = {};
+        const today = new Date().toISOString().split('T')[0];
+        this.data.activity[today] = (this.data.activity[today] || 0) + 1;
     }
 
     updateStreak() {
@@ -152,6 +178,7 @@ export class Store {
         this.data = {
             modules: INITIAL_MODULES,
             concepts: [],
+            activity: this.getSeedActivity(),
             streak: 0,
             lastActivityDate: null
         };
