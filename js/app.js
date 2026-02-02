@@ -23,19 +23,17 @@ class App {
         this.currentView = view;
         this.currentParams = params;
         this.render();
+        window.scrollTo(0, 0);
+    }
 
-        // Update active state in nav
+    updateNavHighlights() {
         document.querySelectorAll('.tab-btn').forEach(btn => {
-            if (btn.dataset.view === view) {
-                btn.classList.replace('opacity-60', 'opacity-100');
-                btn.classList.add('text-sky-400');
+            if (btn.dataset.view === this.currentView) {
+                btn.classList.add('active-tab');
             } else {
-                btn.classList.replace('opacity-100', 'opacity-60');
-                btn.classList.remove('text-sky-400');
+                btn.classList.remove('active-tab');
             }
         });
-
-        window.scrollTo(0, 0);
     }
 
     render() {
@@ -62,6 +60,7 @@ class App {
 
         content.innerHTML = html;
         lucide.createIcons();
+        this.updateNavHighlights();
         this.updateStreakCounter();
     }
 
@@ -74,20 +73,47 @@ class App {
 
     handleLogLearning(event) {
         event.preventDefault();
+        event.stopPropagation();
         const formData = new FormData(event.target);
         const moduleId = formData.get('moduleId');
         const service = formData.get('service');
         const title = formData.get('title');
         const description = formData.get('description');
-        const confidence = formData.get('confidence');
+        const understanding = formData.get('understanding');
 
-        this.store.addConcept(moduleId, service, title, description, confidence);
+        this.store.addConcept(moduleId, service, title, description, understanding);
         UI.hideModal();
         this.render();
     }
 
+    handleUpdateConcept(event, id) {
+        event.preventDefault();
+        event.stopPropagation();
+        const formData = new FormData(event.target);
+        const updates = {
+            title: formData.get('title'),
+            description: formData.get('description'),
+            understanding: formData.get('understanding')
+        };
+
+        this.store.updateConcept(id, updates);
+        UI.hideModal();
+        this.render();
+    }
+
+    deleteConcept(id) {
+        if (event) event.stopPropagation();
+        if (confirm('Delete this topic?')) {
+            this.store.data.concepts = this.store.data.concepts.filter(c => c.id !== id);
+            this.store.save();
+            UI.hideModal();
+            this.render();
+        }
+    }
+
     handleModuleSave(event, id) {
         event.preventDefault();
+        event.stopPropagation();
         const formData = new FormData(event.target);
         const name = formData.get('name');
         const services = formData.get('services').split('\n').map(s => s.trim()).filter(s => s);
@@ -103,11 +129,13 @@ class App {
     }
 
     updateRecall(conceptId, forgot) {
+        if (event) event.stopPropagation();
         this.store.updateConceptRecall(conceptId, forgot);
         this.render();
     }
 
     deleteModule(id) {
+        if (event) event.stopPropagation();
         if (confirm('Are you sure? This will delete all concepts in this module.')) {
             this.store.deleteModule(id);
             this.render();

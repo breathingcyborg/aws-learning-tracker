@@ -37,7 +37,15 @@
             color: #e4e4e7;
         }
         .tab-btn {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .active-tab {
+            opacity: 1 !important;
+            color: var(--accent);
+        }
+        .active-tab i {
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
+            transform: translateY(-2px);
         }
         .status-healthy { color: var(--success); }
         .status-at-risk { color: var(--warning); }
@@ -45,6 +53,39 @@
         .bg-healthy { background-color: var(--success); }
         .bg-at-risk { background-color: var(--warning); }
         .bg-forgotten { background-color: var(--danger); }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background-image: linear-gradient(to right, #38bdf8, #38bdf8);
+            background-repeat: no-repeat;
+            background-size: 50% 100%; /* Dynamically updated by JS */
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 3px solid #09090b;
+            transition: all 0.2s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #e4e4e7;
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 3px solid #09090b;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-20">

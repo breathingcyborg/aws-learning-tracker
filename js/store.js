@@ -43,6 +43,16 @@ export class Store {
             try {
                 const data = JSON.parse(saved);
                 if (!data.activity) data.activity = {};
+                // Migration for existing data if necessary
+                if (data.concepts) {
+                    data.concepts.forEach(c => {
+                        if (c.confidence !== undefined && c.understanding === undefined) {
+                            c.understanding = (c.confidence / 5) * 100;
+                            delete c.confidence;
+                        }
+                        if (c.recallCount === undefined) c.recallCount = 0;
+                    });
+                }
                 return data;
             } catch (e) {
                 console.error('Failed to parse localStorage data', e);
@@ -90,7 +100,24 @@ export class Store {
         return this.data.concepts;
     }
 
-    addConcept(moduleId, service, title, description, confidence) {
+    addConcept(moduleId, service, title, description, understanding) {
+        // Upsert logic: check if topic already exists in this service
+        const existing = this.data.concepts.find(c => 
+            c.moduleId === moduleId && 
+            c.service === service && 
+            c.title.toLowerCase() === title.toLowerCase()
+        );
+
+        if (existing) {
+            existing.description = description;
+            existing.understanding = parseInt(understanding);
+            existing.lastRecalledAt = Date.now();
+            this.updateStreak();
+            this.logActivity();
+            this.save();
+            return existing;
+        }
+
         const id = 'c' + Date.now();
         const now = Date.now();
         const concept = {
@@ -99,7 +126,8 @@ export class Store {
             service,
             title,
             description,
-            confidence: parseInt(confidence),
+            understanding: parseInt(understanding),
+            recallCount: 0,
             createdAt: now,
             lastRecalledAt: now
         };
@@ -110,10 +138,29 @@ export class Store {
         return concept;
     }
 
+    updateConcept(id, updates) {
+        const concept = this.data.concepts.find(c => c.id === id);
+        if (concept) {
+            Object.assign(concept, updates);
+            if (updates.understanding !== undefined) {
+                concept.understanding = parseInt(updates.understanding);
+            }
+            this.save();
+            return true;
+        }
+        return false;
+    }
+
     updateConceptRecall(id, forgot = false) {
         const concept = this.data.concepts.find(c => c.id === id);
         if (concept) {
-            concept.lastRecalledAt = forgot ? 0 : Date.now(); // 0 means forgotten immediately
+            if (forgot) {
+                concept.lastRecalledAt = 0;
+                concept.recallCount = 0; // Reset stability on forget
+            } else {
+                concept.lastRecalledAt = Date.now();
+                concept.recallCount = (concept.recallCount || 0) + 1;
+            }
             this.updateStreak();
             this.logActivity();
             this.save();
@@ -148,11 +195,19 @@ export class Store {
         this.data.lastActivityDate = today;
     }
 
-    getRecallStatus(lastRecalledAt) {
-        if (!lastRecalledAt) return 'forgotten';
-        const daysSince = (Date.now() - lastRecalledAt) / (1000 * 60 * 60 * 24);
-        if (daysSince <= 3) return 'healthy';
-        if (daysSince <= 10) return 'at-risk';
+    getRecallStatus(concept) {
+        if (!concept.lastRecalledAt) return 'forgotten';
+        
+        const daysSince = (Date.now() - concept.lastRecalledAt) / (1000 * 60 * 60 * 24);
+        
+        // Spaced Repetition Interval: Base 2 days, doubles with each recall
+        // Maxes out at some reasonable level, e.g., 60 days
+        const recallCount = concept.recallCount || 0;
+        const healthyInterval = Math.min(2 * Math.pow(2, recallCount), 60);
+        const atRiskInterval = healthyInterval * 2.5; // Wider window for "At Risk"
+
+        if (daysSince <= healthyInterval) return 'healthy';
+        if (daysSince <= atRiskInterval) return 'at-risk';
         return 'forgotten';
     }
 
