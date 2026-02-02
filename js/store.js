@@ -17,8 +17,8 @@ export class Store {
             this.data.modules = INITIAL_MODULES;
             this.data.concepts = [];
             this.data.activity = this.getSeedActivity();
-            this.data.streak = 5;
-            this.data.lastActivityDate = new Date().toDateString();
+            this.data.streak = 0;
+            this.data.lastActivityDate = null;
             this.save();
         }
     }
@@ -26,12 +26,12 @@ export class Store {
     getSeedActivity() {
         const activity = {};
         const today = new Date();
-        for (let i = 0; i < 90; i++) {
-            if (Math.random() > 0.4) {
+        for (let i = 10; i < 90; i++) { // Start from 10 days ago to ensure 0 streak
+            if (Math.random() > 0.7) {
                 const d = new Date();
                 d.setDate(today.getDate() - i);
                 const dateStr = d.toISOString().split('T')[0];
-                activity[dateStr] = Math.floor(Math.random() * 6) + 1;
+                activity[dateStr] = Math.floor(Math.random() * 3) + 1;
             }
         }
         return activity;
@@ -102,9 +102,9 @@ export class Store {
 
     addConcept(moduleId, service, title, description, understanding) {
         // Upsert logic: check if topic already exists in this service
-        const existing = this.data.concepts.find(c => 
-            c.moduleId === moduleId && 
-            c.service === service && 
+        const existing = this.data.concepts.find(c =>
+            c.moduleId === moduleId &&
+            c.service === service &&
             c.title.toLowerCase() === title.toLowerCase()
         );
 
@@ -197,9 +197,9 @@ export class Store {
 
     getRecallStatus(concept) {
         if (!concept.lastRecalledAt) return 'forgotten';
-        
+
         const daysSince = (Date.now() - concept.lastRecalledAt) / (1000 * 60 * 60 * 24);
-        
+
         // Spaced Repetition Interval: Base 2 days, doubles with each recall
         // Maxes out at some reasonable level, e.g., 60 days
         const recallCount = concept.recallCount || 0;
@@ -233,7 +233,7 @@ export class Store {
         this.data = {
             modules: INITIAL_MODULES,
             concepts: [],
-            activity: this.getSeedActivity(),
+            activity: {},
             streak: 0,
             lastActivityDate: null
         };

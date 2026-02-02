@@ -289,34 +289,48 @@ export const UI = {
     if (currentWeek.length > 0) weeks.push(currentWeek);
 
     const getColor = (count) => {
-      if (count === 0) return 'bg-zinc-800/50';
-      if (count <= 2) return 'bg-sky-400/30';
-      if (count <= 5) return 'bg-sky-400/60';
-      if (count <= 9) return 'bg-sky-400/80';
+      if (count === 0) return 'bg-zinc-800/40';
+      if (count <= 2) return 'bg-sky-500/30';
+      if (count <= 5) return 'bg-sky-500/60';
+      if (count <= 9) return 'bg-sky-500/80';
       return 'bg-sky-400';
     };
+
+    const todayStr = today.toISOString().split('T')[0];
 
     return `
       <section class="space-y-4">
         <h3 class="text-sm font-black uppercase tracking-widest text-zinc-500 flex justify-between px-1">
           <span>Activity</span>
-          <span class="text-[10px] normal-case text-zinc-600 font-medium">Last 20 weeks</span>
+          <span class="text-[10px] normal-case text-zinc-600 font-medium tracking-tight">Last 20 weeks</span>
         </h3>
         <div class="glass-card p-5 rounded-2xl overflow-x-auto border-zinc-800">
-          <div class="flex gap-1 min-w-max">
+          <div class="flex gap-1.5 min-w-max">
             ${weeks.map(week => `
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1.5">
                 ${week.map(day => {
-      if (!day) return `<div class="w-2.5 h-2.5 rounded-sm opacity-0"></div>`;
+      if (!day) return `<div class="w-3 h-3 rounded-sm opacity-0"></div>`;
+      const isToday = day.date === todayStr;
       return `
                     <div 
-                      class="w-2.5 h-2.5 rounded-sm ${getColor(day.count)} transition-all hover:ring-2 hover:ring-sky-400/50 cursor-pointer" 
+                      class="w-3 h-3 rounded-sm ${getColor(day.count)} transition-all hover:ring-2 hover:ring-sky-400/50 cursor-pointer ${isToday ? 'ring-1 ring-zinc-500' : ''}" 
                       title="${day.date}: ${day.count} activities"
                     ></div>
                   `;
     }).join('')}
               </div>
             `).join('')}
+          </div>
+          <div class="flex justify-end items-center gap-2 mt-4 text-[9px] font-bold text-zinc-600 uppercase tracking-widest">
+            <span>Less</span>
+            <div class="flex gap-1">
+              <div class="w-2.5 h-2.5 rounded-sm bg-zinc-800/40"></div>
+              <div class="w-2.5 h-2.5 rounded-sm bg-sky-500/30"></div>
+              <div class="w-2.5 h-2.5 rounded-sm bg-sky-500/60"></div>
+              <div class="w-2.5 h-2.5 rounded-sm bg-sky-500/80"></div>
+              <div class="w-2.5 h-2.5 rounded-sm bg-sky-400"></div>
+            </div>
+            <span>More</span>
           </div>
         </div>
       </section>
@@ -363,9 +377,17 @@ export const UI = {
 
         ${this.renderHeatmap(store)}
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="glass-card p-6 rounded-2xl border-zinc-800">
-            <div class="text-zinc-500 text-[10px] font-black uppercase tracking-widest mb-2">Retention Rate</div>
+            <div class="text-zinc-500 text-[10px] font-black uppercase tracking-widest mb-2">Actions Today</div>
+            <div class="text-2xl font-black text-sky-400">${store.data.activity[new Date().toISOString().split('T')[0]] || 0}</div>
+          </div>
+          <div class="glass-card p-6 rounded-2xl border-zinc-800">
+            <div class="text-zinc-500 text-[10px] font-black uppercase tracking-widest mb-2">Streak</div>
+            <div class="text-2xl font-black">${store.data.streak} days</div>
+          </div>
+          <div class="glass-card p-6 rounded-2xl border-zinc-800">
+            <div class="text-zinc-500 text-[10px] font-black uppercase tracking-widest mb-2">Retention</div>
             <div class="text-2xl font-black">${Math.round((concepts.filter(c => store.getRecallStatus(c) === 'healthy').length / (concepts.length || 1)) * 100)}%</div>
           </div>
           <div class="glass-card p-6 rounded-2xl border-zinc-800">
