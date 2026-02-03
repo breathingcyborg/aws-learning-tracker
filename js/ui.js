@@ -71,7 +71,7 @@ export const UI = {
             <span class="text-[10px] font-bold text-sky-400/80 ml-auto bg-sky-500/5 px-2 py-0.5 rounded-full border border-sky-500/10">${concept.understanding}% Mastered</span>
           </div>
           <h4 class="text-lg font-bold">${concept.title}</h4>
-          ${!isCompact && concept.description ? `<p class="text-sm text-zinc-400 leading-relaxed">${concept.description}</p>` : ''}
+          ${!isCompact && concept.description ? `<div class="text-sm text-zinc-400 leading-relaxed markdown-content">${marked.parse(concept.description)}</div>` : ''}
           <div class="flex items-center gap-4 text-[10px] text-zinc-500 font-medium">
             <span class="flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> ${concept.recallCount || 0} reviews</span>
             <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Last: ${date}</span>
@@ -479,7 +479,10 @@ export const UI = {
             </div>
 
             <div class="space-y-1.5">
-              <label class="text-[10px] font-black uppercase tracking-widest text-zinc-500">Key Insight</label>
+              <label class="text-[10px] font-black uppercase tracking-widest text-zinc-500 flex justify-between">
+                <span>Key Insight</span>
+                <span class="text-sky-500/50">Supports Markdown</span>
+              </label>
               <textarea id="desc-input" name="description" rows="3" placeholder="What did you learn or revise?" class="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none transition-all border border-zinc-800 bg-zinc-950 font-medium resize-none text-sm"></textarea>
             </div>
 
@@ -515,7 +518,10 @@ export const UI = {
               <input type="text" name="title" value="${concept.title}" required class="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none border border-zinc-800 bg-zinc-950 font-bold">
             </div>
             <div class="space-y-1.5">
-              <label class="text-[10px] font-black uppercase tracking-widest text-zinc-500">Description</label>
+              <label class="text-[10px] font-black uppercase tracking-widest text-zinc-500 flex justify-between">
+                <span>Description</span>
+                <span class="text-sky-500/50">Supports Markdown</span>
+              </label>
               <textarea name="description" rows="4" class="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none border border-zinc-800 bg-zinc-950 font-medium resize-none">${concept.description || ''}</textarea>
             </div>
             <div class="space-y-1.5">
