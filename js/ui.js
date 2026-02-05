@@ -61,8 +61,8 @@ export const UI = {
     };
 
     return `
-      <div class="glass-card p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:border-sky-500/30 transition-all">
-        <div class="space-y-2 flex-1">
+      <div class="glass-card p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:border-sky-400/30 transition-all overflow-hidden">
+        <div class="space-y-2 flex-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-800 text-zinc-400">${module?.name || 'Unknown'}</span>
             <span class="text-zinc-500 mx-1">/</span>
@@ -70,8 +70,8 @@ export const UI = {
             <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-black uppercase border ${statusColors[status]}">${status}</span>
             <span class="text-[10px] font-bold text-sky-400/80 ml-auto bg-sky-500/5 px-2 py-0.5 rounded-full border border-sky-500/10">${concept.understanding}% Mastered</span>
           </div>
-          <h4 class="text-lg font-bold">${concept.title}</h4>
-          ${!isCompact && concept.description ? `<div class="text-sm text-zinc-400 leading-relaxed markdown-content">${marked.parse(concept.description)}</div>` : ''}
+          <h4 class="text-lg font-bold truncate">${concept.title}</h4>
+          ${!isCompact && concept.description ? `<div class="text-sm text-zinc-400 leading-relaxed markdown-content break-words">${marked.parse(concept.description)}</div>` : ''}
           <div class="flex items-center gap-4 text-[10px] text-zinc-500 font-medium">
             <span class="flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> ${concept.recallCount || 0} reviews</span>
             <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Last: ${date}</span>
