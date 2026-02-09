@@ -416,6 +416,9 @@ export const UI = {
     setTimeout(() => {
       content.classList.remove('scale-95', 'opacity-0');
       lucide.createIcons();
+      content.querySelectorAll('pre code').forEach((block) => {
+        hljs.highlightElement(block);
+      });
     }, 10);
   },
 

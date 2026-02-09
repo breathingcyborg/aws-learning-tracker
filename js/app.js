@@ -68,6 +68,9 @@ class App {
 
         content.innerHTML = html;
         lucide.createIcons();
+        document.querySelectorAll('pre code').forEach((block) => {
+            hljs.highlightElement(block);
+        });
         this.updateNavHighlights();
         this.updateStreakCounter();
     }
