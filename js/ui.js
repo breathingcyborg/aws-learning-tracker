@@ -78,6 +78,9 @@ export const UI = {
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button onclick="ui.showModal('view-concept', { id: '${concept.id}' })" class="flex-1 md:flex-none p-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white rounded-xl border border-zinc-700 hover:border-zinc-600 transition-all tooltip" title="View Details">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </button>
           <button onclick="app.updateRecall('${concept.id}', false)" class="flex-1 md:flex-none p-2.5 bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-500 rounded-xl border border-zinc-700 hover:border-emerald-500/30 transition-all tooltip" title="I Remember">
             <i data-lucide="check-circle" class="w-5 h-5"></i>
           </button>
@@ -404,6 +407,8 @@ export const UI = {
     this._modalData = { type, ...data };
     const container = document.getElementById('modal-container');
     const content = document.getElementById('modal-content');
+    content.classList.remove('max-w-md', 'max-w-2xl');
+    content.classList.add(type === 'view-concept' ? 'max-w-2xl' : 'max-w-md');
 
     content.innerHTML = this.getModalHTML(type, data);
     container.classList.remove('hidden');
@@ -498,6 +503,37 @@ export const UI = {
               Save & Log Activity
             </button>
           </form>
+        </div>
+      `;
+    }
+
+    if (type === 'view-concept') {
+      const concept = app.store.getConcepts().find(c => c.id === data.id);
+      if (!concept) return '';
+      const module = app.store.getModules().find(m => m.id === concept.moduleId);
+
+      return `
+        <div class="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar">
+          <div class="flex justify-between items-start">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-800 text-zinc-400">${module?.name || 'Unknown'}</span>
+                <span class="text-zinc-500">/</span>
+                <span class="text-xs font-bold text-sky-400">${concept.service}</span>
+              </div>
+              <h3 class="text-2xl font-black tracking-tight text-white">${concept.title}</h3>
+            </div>
+            <button onclick="ui.hideModal()" class="text-zinc-500 hover:text-white transition-colors p-2 bg-zinc-950 rounded-lg border border-zinc-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          
+          <div class="text-sm text-zinc-300 leading-relaxed markdown-content break-words border-t border-zinc-800 pt-6">
+            ${marked.parse(concept.description || '*No description provided.*')}
+          </div>
+
+          <div class="pt-6 border-t border-zinc-800 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+            <span class="flex items-center gap-1.5"><i data-lucide="target" class="w-3 h-3"></i> Mastery: ${concept.understanding}%</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Reviews: ${concept.recallCount || 0}</span>
+          </div>
         </div>
       `;
     }
@@ -598,12 +634,11 @@ export const UI = {
 
     const suggestionsHTML = relevantTopics.map(t => `
       <div 
-        onmousedown="ui.selectTopic('${t.title.replace(/'/g, "\\'")}', '${(t.description || '').replace(/\n/g, '\\n').replace(/'/g, "\\'")}', ${t.understanding})"
+        onmousedown="ui.selectTopicById('${t.id}')"
         class="px-4 py-2 hover:bg-sky-500/10 cursor-pointer rounded-lg text-sm group flex justify-between items-center transition-colors border border-transparent hover:border-sky-500/20"
       >
         <div class="flex flex-col">
           <span class="font-bold text-zinc-300 group-hover:text-sky-400">${t.title}</span>
-          <span class="text-[10px] text-zinc-500 line-clamp-1">${t.description || 'No description'}</span>
         </div>
         <span class="text-[10px] font-black text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">${t.understanding}%</span>
       </div>
@@ -654,6 +689,13 @@ export const UI = {
     container.classList.toggle('hidden', visibleCount === 0 && (query.trim() === '' || exactMatch));
   },
 
+  selectTopicById(id) {
+    if (window.event) window.event.stopPropagation();
+    const concept = app.store.getConcepts().find(c => c.id === id);
+    if (!concept) return;
+    this.selectTopic(concept.title, concept.description, concept.understanding);
+  },
+
   selectTopic(title, desc, mastery) {
     if (window.event) window.event.stopPropagation();
     const topicInput = document.getElementById('topic-input');
@@ -662,14 +704,15 @@ export const UI = {
     const masteryVal = document.getElementById('mastery-val');
 
     if (topicInput) topicInput.value = title;
-    if (descInput) descInput.value = desc;
+    if (descInput) descInput.value = desc || '';
     if (masterySlider) {
       masterySlider.value = mastery;
       this.handleSliderInput(masterySlider);
       if (masteryVal) masteryVal.innerText = mastery + '%';
     }
 
-    document.getElementById('topic-suggestions').classList.add('hidden');
+    const suggestions = document.getElementById('topic-suggestions');
+    if (suggestions) suggestions.classList.add('hidden');
   },
 
   handleSliderInput(target) {
