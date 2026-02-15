@@ -1,5 +1,7 @@
 # AWS Learning Tracker
 
+[https://breathingcyborg.github.io/aws-learning-tracker](https://breathingcyborg.github.io/aws-learning-tracker)
+
 made this for bringing consistency into my learning, and tracking learning progress of aws/cloud related stuff.
 
 100% vibe coded for fun. Simple html file, thats it.
