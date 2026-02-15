@@ -3,8 +3,7 @@ export const UI = {
     const concepts = store.getConcepts();
     const recallQueue = concepts
       .filter(c => store.getRecallStatus(c) !== 'healthy')
-      .sort((a, b) => a.lastRecalledAt - b.lastRecalledAt)
-      .slice(0, 3);
+      .sort((a, b) => a.lastRecalledAt - b.lastRecalledAt);
 
     const nudge = recallQueue.length > 0
       ? "Focus on these to keep your knowledge fresh."
@@ -21,6 +20,17 @@ export const UI = {
           </div>
         </section>
 
+        <section class="glass-card p-6 rounded-2xl flex items-center justify-between">
+          <div class="space-y-1">
+            <h3 class="font-semibold text-lg">Consistency</h3>
+            <p class="text-sm text-zinc-400">Keep it up, you're doing great!</p>
+          </div>
+          <div class="text-center bg-zinc-900/50 px-6 py-3 rounded-2xl border border-zinc-800">
+            <span class="text-5xl font-black text-sky-400 drop-shadow-[0_0_15px_rgba(56,189,248,0.3)]">${store.data.streak}</span>
+            <span class="block text-[10px] uppercase font-bold tracking-[0.2em] text-zinc-500 mt-1">Day Streak</span>
+          </div>
+        </section>
+
         <section class="space-y-4">
           <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-2">
             <i data-lucide="clock" class="w-4 h-4"></i>
@@ -32,17 +42,6 @@ export const UI = {
                 <p class="text-zinc-500 italic">No recalls needed right now. Good work!</p>
               </div>
             `}
-          </div>
-        </section>
-
-        <section class="glass-card p-6 rounded-2xl flex items-center justify-between">
-          <div class="space-y-1">
-            <h3 class="font-semibold text-lg">Consistency</h3>
-            <p class="text-sm text-zinc-400">Keep it up, you're doing great!</p>
-          </div>
-          <div class="text-center bg-zinc-900/50 px-6 py-3 rounded-2xl border border-zinc-800">
-            <span class="text-5xl font-black text-sky-400 drop-shadow-[0_0_15px_rgba(56,189,248,0.3)]">${store.data.streak}</span>
-            <span class="block text-[10px] uppercase font-bold tracking-[0.2em] text-zinc-500 mt-1">Day Streak</span>
           </div>
         </section>
       </div>
