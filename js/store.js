@@ -19,6 +19,7 @@ export class Store {
             this.data.activity = this.getSeedActivity();
             this.data.streak = 0;
             this.data.lastActivityDate = null;
+            this.data.spacedRepetitionEnabled = true;
             this.save();
         }
     }
@@ -44,6 +45,7 @@ export class Store {
                 const data = JSON.parse(saved);
                 if (!data.activity) data.activity = {};
                 // Migration for existing data if necessary
+                if (data.spacedRepetitionEnabled === undefined) data.spacedRepetitionEnabled = true;
                 if (data.concepts) {
                     data.concepts.forEach(c => {
                         if (c.confidence !== undefined && c.understanding === undefined) {
@@ -196,6 +198,9 @@ export class Store {
     }
 
     getRecallStatus(concept) {
+        // When spaced repetition is disabled, everything is always "healthy"
+        if (!this.data.spacedRepetitionEnabled) return 'healthy';
+
         if (!concept.lastRecalledAt) return 'forgotten';
 
         const daysSince = (Date.now() - concept.lastRecalledAt) / (1000 * 60 * 60 * 24);
@@ -235,8 +240,15 @@ export class Store {
             concepts: [],
             activity: {},
             streak: 0,
-            lastActivityDate: null
+            lastActivityDate: null,
+            spacedRepetitionEnabled: true
         };
         this.save();
+    }
+
+    toggleSpacedRepetition() {
+        this.data.spacedRepetitionEnabled = !this.data.spacedRepetitionEnabled;
+        this.save();
+        return this.data.spacedRepetitionEnabled;
     }
 }

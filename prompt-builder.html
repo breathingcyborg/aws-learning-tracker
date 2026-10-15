@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Builder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;700&display=swap');
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0e0e0f;
+      --surface: #161618;
+      --border: #2a2a2e;
+      --accent: #e8ff47;
+      --accent2: #47c8ff;
+      --text: #e8e8e8;
+      --muted: #666;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 0.3rem;
+    }
+
+    .prompts {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .card:focus-within {
+      border-color: #3a3a3e;
+    }
+
+    .card-header {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .card-title {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-aws {
+      background: #1a2a1a;
+      color: #6fdb6f;
+      border: 1px solid #2a4a2a;
+    }
+
+    .tag-k8s {
+      background: #1a1a2a;
+      color: var(--accent2);
+      border: 1px solid #2a2a4a;
+    }
+
+    .tag-general {
+      background: #2a2a1a;
+      color: var(--accent);
+      border: 1px solid #3a3a1a;
+    }
+
+    .inputs {
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .input-group label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .input-group textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.5rem 0.6rem;
+      resize: vertical;
+      min-height: 52px;
+      outline: none;
+      transition: border-color 0.15s;
+      line-height: 1.4;
+    }
+
+    .input-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .input-group textarea::placeholder {
+      color: #444;
+    }
+
+    .output-area {
+      padding: 0.8rem 1rem;
+      position: relative;
+    }
+
+    .output-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    .output-text {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: #bbb;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 52px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .output-text .var {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      margin-top: 0.6rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      border-color: #6fdb6f;
+      color: #6fdb6f;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Prompt Builder</h1>
+    <p>Fill in variables → copy ready prompt</p>
+  </header>
+
+  <div class="prompts" id="prompts"></div>
+
+  <script>
+    const prompts = [
+      {
+        id: 'mental-model-api',
+        title: 'API-Style Mental Model',
+        tag: 'general',
+        tagLabel: 'General',
+        template: `You are a technical educator. Explain [SERVICE] like its an API/library for a developer. Structure exactly as follows:
+
+1. Mermaid diagram — all components, one-line description on each node showing what it is
+
+2. Component summary — every component in the order they appear in the diagram, 2-3 lines each, no skipping
+
+3. Full reference — each component's properties/config options, correct order (never reference something before defining it), cover every knob (scaling, health checks, security, etc)
+
+4. Real-world usage — for each major component, cover how it's used in production, what decisions it drives, and what to avoid. Don't force the same structure for every component — let the content decide the format.
+
+5. Common mistakes + how to debug
+
+Rules: no analogies, direct technical language, assume basic networking knowledge`,
+        vars: ['SERVICE']
+      },
+      {
+        id: 'mental-model-framework',
+        title: 'Decision-Oriented Mental Model',
+        tag: 'general',
+        tagLabel: 'General',
+        template: `Develop a powerful mental framework for understanding [TOPIC] so I can make smarter decisions.`,
+        vars: ['TOPIC']
+      },
+      {
+        id: 'example-design',
+        title: 'Example List',
+        tag: 'aws',
+        tagLabel: 'AWS',
+        template: `Give me 1-2 minimal but complete examples for [SERVICE] that cover the most important concepts in a realistic way. Use only [SERVICE] itself, no integrations with other services. No code or CLI commands, just describe what to build and why. For integrations with other services, just list them as "covered when learning X."`,
+        vars: ['SERVICE']
+      },
+      {
+        id: 'cli-example',
+        title: 'CLI Example Builder',
+        tag: 'aws',
+        tagLabel: 'AWS',
+        template: `I want to build: [EXAMPLE DESCRIPTION]
+
+Generate two sections:
+
+1. Plumbing script — all infrastructure needed (VPC, subnets, SG, IGW, route tables etc). Add \`export AWS_PAGER=""\` at the top. Extract and store all IDs/ARNs as shell variables using \`$(...)\` syntax. At the end, save all variables to a \`vars.env\` file in \`KEY=VALUE\` format.
+
+2. [SERVICE] steps — describe what needs to be created in order, then list only the CLI command names (not full commands) I need to look up, one per step. Use variable names from the plumbing script where relevant.`,
+        vars: ['EXAMPLE DESCRIPTION', 'SERVICE']
+      }
+    ];
+
+    const tagClasses = { aws: 'tag-aws', k8s: 'tag-k8s', general: 'tag-general' };
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderOutput(template, values) {
+      let result = template;
+      for (const [key, val] of Object.entries(values)) {
+        result = result.split(`[${key}]`).join(val || `[${key}]`);
+      }
+      return result;
+    }
+
+    function highlightVars(text, vars) {
+      let html = escapeHtml(text);
+      vars.forEach(v => {
+        const placeholder = `[${v}]`;
+        html = html.split(escapeHtml(placeholder)).join(`<span class="var">[${v}]</span>`);
+      });
+      return html;
+    }
+
+    function buildCard(p) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      header.innerHTML = `<span class="card-title">${p.title}</span><span class="tag ${tagClasses[p.tag]}">${p.tagLabel}</span>`;
+
+      const inputs = document.createElement('div');
+      inputs.className = 'inputs';
+
+      const varValues = {};
+
+      p.vars.forEach(v => {
+        const group = document.createElement('div');
+        group.className = 'input-group';
+        group.innerHTML = `<label>${v}</label>`;
+        const ta = document.createElement('textarea');
+        ta.placeholder = v.toLowerCase();
+        ta.rows = 2;
+        group.appendChild(ta);
+        inputs.appendChild(group);
+        varValues[v] = '';
+
+        ta.addEventListener('input', () => {
+          // alert(ta.value)
+          varValues[v] = ta.value.trim();
+          update();
+        });
+      });
+
+      const outputArea = document.createElement('div');
+      outputArea.className = 'output-area';
+
+      const outputLabel = document.createElement('div');
+      outputLabel.className = 'output-label';
+      outputLabel.textContent = 'Ready prompt';
+
+      const outputText = document.createElement('div');
+      outputText.className = 'output-text';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-btn';
+      copyBtn.textContent = 'copy';
+
+      outputArea.appendChild(outputLabel);
+      outputArea.appendChild(outputText);
+      outputArea.appendChild(copyBtn);
+
+      card.appendChild(header);
+      card.appendChild(inputs);
+      card.appendChild(outputArea);
+
+      function update() {
+        const rendered = renderOutput(p.template, varValues);
+        outputText.innerHTML = highlightVars(rendered, p.vars);
+      }
+
+      copyBtn.addEventListener('click', () => {
+        const rendered = renderOutput(p.template, varValues);
+        navigator.clipboard.writeText(rendered).then(() => {
+          copyBtn.textContent = 'copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'copy';
+            copyBtn.classList.remove('copied');
+          }, 1500);
+        });
+      });
+
+      update();
+      return card;
+    }
+
+    const container = document.getElementById('prompts');
+    prompts.forEach(p => container.appendChild(buildCard(p)));
+  </script>
+
+
+</body>
+
+</html>

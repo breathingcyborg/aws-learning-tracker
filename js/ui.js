@@ -15,7 +15,7 @@ export const UI = {
           <h2 class="text-3xl font-bold tracking-tight">Daily Nudge</h2>
           <p class="text-zinc-400 max-w-sm mx-auto">${nudge}</p>
           <div class="pt-6 flex justify-center gap-3">
-            <button onclick="ui.showModal('log-learning')" class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 rounded-xl border border-zinc-700 transition-all font-medium">Log Learning</button>
+            <a href="prompt-builder.html" target="_blank" class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 rounded-xl border border-zinc-700 transition-all font-medium flex items-center gap-2"><i data-lucide="wand-2" class="w-4 h-4"></i>Prompt Builder</a>
             <button onclick="app.setView('modules')" class="px-5 py-2.5 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 rounded-xl border border-sky-500/20 transition-all font-medium">Browse Modules</button>
           </div>
         </section>
@@ -200,9 +200,29 @@ export const UI = {
 
   renderSettings(store) {
     const modules = store.getModules();
+    const srEnabled = store.data.spacedRepetitionEnabled;
     return `
       <div class="space-y-8 animate-in fade-in duration-500 pb-20">
         <h2 class="text-3xl font-black tracking-tight">Settings</h2>
+
+        <section class="space-y-4">
+          <h3 class="text-sm font-black uppercase tracking-widest text-zinc-500 px-1">Learning Behaviour</h3>
+          <div class="glass-card p-5 rounded-2xl flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="font-bold">Spaced Repetition</p>
+              <p class="text-xs text-zinc-500 leading-relaxed">When enabled, concepts are surfaced in your Recall Queue based on how long ago you last reviewed them. Turn off to hide the queue entirely.</p>
+            </div>
+            <button
+              id="sr-toggle-btn"
+              onclick="app.toggleSpacedRepetition()"
+              class="relative flex-shrink-0 w-12 h-6 rounded-full border transition-all duration-300 focus:outline-none ${srEnabled ? 'bg-sky-500 border-sky-400' : 'bg-zinc-700 border-zinc-600'}"
+              aria-label="Toggle spaced repetition"
+              aria-pressed="${srEnabled}"
+            >
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300 ${srEnabled ? 'translate-x-6' : 'translate-x-0'}"></span>
+            </button>
+          </div>
+        </section>
 
         <section class="space-y-6">
           <h3 class="text-sm font-black uppercase tracking-widest text-zinc-500 px-1">Manage Curriculum</h3>

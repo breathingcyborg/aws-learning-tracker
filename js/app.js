@@ -145,6 +145,11 @@ class App {
         this.render();
     }
 
+    toggleSpacedRepetition() {
+        this.store.toggleSpacedRepetition();
+        this.render(); // re-render so toggle state + recall queue update instantly
+    }
+
     deleteModule(id) {
         if (event) event.stopPropagation();
         if (confirm('Are you sure? This will delete all concepts in this module.')) {
